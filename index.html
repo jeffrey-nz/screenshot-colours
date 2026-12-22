@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screenshot colours</title>
+<meta name="description" content="Paste a screenshot and get every colour in it as HEX, RGB, HSL, HSV and CMYK.">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e1dc;--accent:#2f5bea}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#f1f1f3;--mute:#9a9aa2;--line:#2e2e33;--accent:#7d9bff}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px 8px;max-width:1400px;margin:auto}
+h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;color:var(--mute)}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+.btn{display:inline-block;cursor:pointer;color:var(--accent);text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:16px 24px 40px;max-width:1400px;margin:auto}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+#stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:320px;display:flex;align-items:flex-start;justify-content:center;padding:12px}
+#stage.empty{border:2px dashed var(--line);align-items:center;cursor:pointer}
+#stage.drag{border-color:var(--accent)}
+#drop{text-align:center;color:var(--mute);padding:40px 20px}
+#drop strong{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+#stage:not(.empty) #drop{display:none}
+#stage.empty #img{display:none}
+#img{max-width:100%;height:auto;cursor:crosshair;touch-action:none;image-rendering:auto;border-radius:4px}
+#loupe{position:absolute;pointer-events:none;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;width:132px;height:132px}
+aside{display:flex;flex-direction:column;gap:14px}
+@media (min-width:861px){aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sw{height:74px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-weight:600}
+.sw small{font-weight:400;opacity:.8}
+.sw .x,.sw .all{border:0;background:rgba(0,0,0,.18);color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font:inherit;font-size:12px}
+.sw .tools{display:flex;gap:6px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;gap:10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;padding:7px 10px;cursor:pointer;text-align:left}
+.row:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.row b{font-size:12px;color:var(--mute);font-weight:600;width:48px;flex:none}
+.row span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;flex:1}
+.row i{font-style:normal;font-size:12px;color:var(--mute)}
+#palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.chip{border:1px solid var(--line);border-radius:10px;height:64px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 6px;font-size:11px;font-family:ui-monospace,Consolas,monospace}
+.hint{color:var(--mute);font-size:13px;margin:0}
+#live .sw{height:52px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;opacity:0;transition:.18s;pointer-events:none;font-size:14px}
+#toast.on{opacity:1;transform:translateX(-50%)}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:0 24px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Screenshot colours</h1>
+  <p>Take a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> on Windows, <kbd>⌘</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> on a Mac), then paste it here with <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>. You can also drop an image or <label class="btn">choose a file<input id="file" type="file" accept="image/*" hidden></label>. Click any spot on the picture to get that exact colour. Click a value to copy it.</p>
+</header>
+<main>
+  <section id="stage" class="empty">
+    <div id="drop"><strong>Paste a screenshot here</strong>Ctrl+V / ⌘V, drag an image in, or tap to choose one.<br>You can paste a colour code too, like #3A7BD5.</div>
+    <canvas id="img"></canvas>
+    <canvas id="loupe" width="132" height="132"></canvas>
+  </section>
+  <aside>
+    <div id="liveWrap" hidden><h2>Under the pointer</h2><div id="live"></div></div>
+    <div id="mainWrap" hidden><h2>This colour</h2><div id="main"></div></div>
+    <div id="palWrap" hidden><h2>Colours in the picture</h2><p class="hint">Biggest areas first. Click one for its details.</p><div id="palette"></div></div>
+    <div><h2>Your colours</h2><div id="picked" style="display:flex;flex-direction:column;gap:12px"><p class="hint" id="noPicks">Click the picture to keep a colour here.</p></div></div>
+  </aside>
+</main>
+<footer>Everything happens in your browser: the picture is never uploaded. CMYK is a plain conversion from RGB; a printer's own colour profile can shift it slightly.</footer>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), img = $('#img'), loupe = $('#loupe');
+const ctx = img.getContext('2d', { willReadFrequently: true });
+const lctx = loupe.getContext('2d');
+let data = null, W = 0, H = 0;
+
+// ---- colour maths ----
+const hex2 = n => n.toString(16).padStart(2, '0').toUpperCase();
+const toHex = (r, g, b) => '#' + hex2(r) + hex2(g) + hex2(b);
+function toHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0, s = 0; const l = (mx + mn) / 2;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+}
+function toHsv(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  const [h] = toHsl(r, g, b);
+  return [h, mx ? Math.round(d / mx * 100) : 0, Math.round(mx / 255 * 100)];
+}
+function toCmyk(r, g, b) {
+  const k = 1 - Math.max(r, g, b) / 255;
+  if (k >= 1) return [0, 0, 0, 100];
+  const f = v => Math.round((1 - v / 255 - k) / (1 - k) * 100);
+  return [f(r), f(g), f(b), Math.round(k * 100)];
+}
+const lum = (r, g, b) => { const c = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * c(r) + .7152 * c(g) + .0722 * c(b); };
+const dist = (a, b) => { const rm = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
+
+const NAMES = 'aliceblue f0f8ff,antiquewhite faebd7,aqua 00ffff,aquamarine 7fffd4,azure f0ffff,beige f5f5dc,bisque ffe4c4,black 000000,blanchedalmond ffebcd,blue 0000ff,blueviolet 8a2be2,brown a52a2a,burlywood deb887,cadetblue 5f9ea0,chartreuse 7fff00,chocolate d2691e,coral ff7f50,cornflowerblue 6495ed,cornsilk fff8dc,crimson dc143c,darkblue 00008b,darkcyan 008b8b,darkgoldenrod b8860b,darkgray a9a9a9,darkgreen 006400,darkkhaki bdb76b,darkmagenta 8b008b,darkolivegreen 556b2f,darkorange ff8c00,darkorchid 9932cc,darkred 8b0000,darksalmon e9967a,darkseagreen 8fbc8f,darkslateblue 483d8b,darkslategray 2f4f4f,darkturquoise 00ced1,darkviolet 9400d3,deeppink ff1493,deepskyblue 00bfff,dimgray 696969,dodgerblue 1e90ff,firebrick b22222,floralwhite fffaf0,forestgreen 228b22,fuchsia ff00ff,gainsboro dcdcdc,ghostwhite f8f8ff,gold ffd700,goldenrod daa520,gray 808080,green 008000,greenyellow adff2f,honeydew f0fff0,hotpink ff69b4,indianred cd5c5c,indigo 4b0082,ivory fffff0,khaki f0e68c,lavender e6e6fa,lavenderblush fff0f5,lawngreen 7cfc00,lemonchiffon fffacd,lightblue add8e6,lightcoral f08080,lightcyan e0ffff,lightgoldenrodyellow fafad2,lightgray d3d3d3,lightgreen 90ee90,lightpink ffb6c1,lightsalmon ffa07a,lightseagreen 20b2aa,lightskyblue 87cefa,lightslategray 778899,lightsteelblue b0c4de,lightyellow ffffe0,lime 00ff00,limegreen 32cd32,linen faf0e6,maroon 800000,mediumaquamarine 66cdaa,mediumblue 0000cd,mediumorchid ba55d3,mediumpurple 9370db,mediumseagreen 3cb371,mediumslateblue 7b68ee,mediumspringgreen 00fa9a,mediumturquoise 48d1cc,mediumvioletred c71585,midnightblue 191970,mintcream f5fffa,mistyrose ffe4e1,moccasin ffe4b5,navajowhite ffdead,navy 000080,oldlace fdf5e6,olive 808000,olivedrab 6b8e23,orange ffa500,orangered ff4500,orchid da70d6,palegoldenrod eee8aa,palegreen 98fb98,paleturquoise afeeee,palevioletred db7093,papayawhip ffefd5,peachpuff ffdab9,peru cd853f,pink ffc0cb,plum dda0dd,powderblue b0e0e6,purple 800080,rebeccapurple 663399,red ff0000,rosybrown bc8f8f,royalblue 4169e1,saddlebrown 8b4513,salmon fa8072,sandybrown f4a460,seagreen 2e8b57,seashell fff5ee,sienna a0522d,silver c0c0c0,skyblue 87ceeb,slateblue 6a5acd,slategray 708090,snow fffafa,springgreen 00ff7f,steelblue 4682b4,tan d2b48c,teal 008080,thistle d8bfd8,tomato ff6347,turquoise 40e0d0,violet ee82ee,wheat f5deb3,white ffffff,whitesmoke f5f5f5,yellow ffff00,yellowgreen 9acd32'
+  .split(',').map(s => { const [n, h] = s.split(' '); return [n, [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4), 16)]]; });
+function nearestName(rgb) {
+  let best = null, bd = Infinity;
+  for (const [n, c] of NAMES) { const d = dist(rgb, c); if (d < bd) { bd = d; best = n; } }
+  return (bd < 1 ? '' : '≈ ') + best.replace(/(dark|light|medium|pale|deep|hot|dim|dodger|fire|forest|ghost|green|lawn|lemon|lime|midnight|mint|misty|navajo|old|olive|orange|papaya|peach|powder|rebecca|rosy|royal|saddle|sandy|sea|sky|slate|spring|steel|blanched|antique|alice|cadet|cornflower|floral|indian|lavender|light|yellow|golden|blue|violet|white|sea)(?=[a-z])/g, '$1 ');
+}
+
+function formats(r, g, b) {
+  const [h, s, l] = toHsl(r, g, b), [hh, sv, v] = toHsv(r, g, b), [c, m, y, k] = toCmyk(r, g, b);
+  return [
+    ['HEX', toHex(r, g, b)],
+    ['RGB', `rgb(${r}, ${g}, ${b})`],
+    ['HSL', `hsl(${h}, ${s}%, ${l}%)`],
+    ['HSB', `${hh}°, ${sv}%, ${v}%`, 'HSV'],
+    ['CMYK', `${c}%, ${m}%, ${y}%, ${k}%`],
+  ];
+}
+
+function card(rgb, opts = {}) {
+  const [r, g, b] = rgb, hex = toHex(r, g, b);
+  const fg = lum(r, g, b) > .35 ? '#111' : '#fff';
+  const el = document.createElement('div');
+  el.className = 'card';
+  const f = formats(r, g, b);
+  el.innerHTML = `<div class="sw" style="background:${hex};color:${fg}">
+      <span>${nearestName(rgb)}${opts.pct ? ` <small>· ${opts.pct}</small>` : ''}</span>
+      <span class="tools"><button class="all" title="Copy every format">copy all</button>${opts.remove ? '<button class="x" title="Remove">✕</button>' : ''}</span></div>
+    <div class="rows">${opts.compact ? '' : f.map(([lab, val, alt]) => `<button class="row" data-v="${val}"><b>${lab}</b><span>${val}</span><i>copy</i></button>`).join('')}</div>`;
+  if (opts.compact) el.querySelector('.rows').innerHTML = `<button class="row" data-v="${hex}"><b>HEX</b><span>${hex}</span><i>click picture to keep</i></button>`;
+  el.querySelectorAll('.row').forEach(bt => bt.onclick = () => copy(bt.dataset.v));
+  el.querySelector('.all').onclick = () => copy(f.map(([lab, val]) => `${lab}: ${val}`).join('\n'));
+  if (opts.remove) el.querySelector('.x').onclick = () => { el.remove(); if (!$('#picked .card')) $('#noPicks').hidden = false; };
+  return el;
+}
+
+function keep(rgb) {
+  $('#noPicks').hidden = true;
+  $('#picked').prepend(card(rgb, { remove: true }));
+  toast('Kept ' + toHex(...rgb));
+}
+function showMain(rgb, pct) {
+  $('#mainWrap').hidden = false;
+  $('#main').replaceChildren(card(rgb, { pct }));
+}
+
+// ---- clipboard / toast ----
+let tt;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1400); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('Copied ' + (text.includes('\n') ? 'all formats' : text));
+}
+
+// ---- loading a picture ----
+function load(blob) {
+  const url = URL.createObjectURL(blob), im = new Image();
+  im.onload = () => {
+    W = img.width = im.naturalWidth; H = img.height = im.naturalHeight;
+    ctx.drawImage(im, 0, 0);
+    data = ctx.getImageData(0, 0, W, H).data;
+    URL.revokeObjectURL(url);
+    // a tiny screenshot (say, one swatch) is shown bigger so it is easy to click
+    img.style.width = W < 400 ? Math.min(400, W * 8) + 'px' : '';
+    img.style.imageRendering = W < 400 ? 'pixelated' : 'auto';
+    stage.classList.remove('empty');
+    analyse();
+  };
+  im.onerror = () => toast("That file isn't a picture I can read");
+  im.src = url;
+}
+
+// The main colours: bucket the pixels, then merge buckets that look alike.
+function analyse() {
+  const step = Math.max(1, Math.floor(Math.sqrt(W * H / 60000)));
+  const buckets = new Map(); let total = 0;
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    const i = (y * W + x) * 4;
+    if (data[i + 3] < 128) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
+    let e = buckets.get(key);
+    if (!e) buckets.set(key, e = { n: 0, r: 0, g: 0, b: 0, ex: new Map() });
+    e.n++; e.r += r; e.g += g; e.b += b; total++;
+    const exact = (r << 16) | (g << 8) | b;
+    e.ex.set(exact, (e.ex.get(exact) || 0) + 1);
+  }
+  // each bucket is represented by its commonest exact pixel, so a flat colour reads exactly
+  const list = [...buckets.values()].map(e => {
+    let best = 0, bn = -1; for (const [c, n] of e.ex) if (n > bn) { bn = n; best = c; }
+    return { n: e.n, rgb: [best >> 16 & 255, best >> 8 & 255, best & 255] };
+  }).sort((a, b) => b.n - a.n);
+  const groups = [];
+  for (const e of list) {
+    const near = groups.find(gp => dist(gp.rgb, e.rgb) < 45);
+    if (near) near.n += e.n; else if (groups.length < 12) groups.push({ ...e });
+  }
+  const shown = groups.filter(gp => gp.n / total >= .004).sort((a, b) => b.n - a.n);
+  const pct = gp => { const p = gp.n / total * 100; return (p >= 10 ? Math.round(p) : p.toFixed(1)) + '%'; };
+  $('#palWrap').hidden = false;
+  $('#palette').replaceChildren(...shown.map(gp => {
+    const ch = document.createElement('div'), hex = toHex(...gp.rgb);
+    ch.className = 'chip'; ch.style.background = hex; ch.style.color = lum(...gp.rgb) > .35 ? '#111' : '#fff';
+    ch.innerHTML = `<span>${hex}</span><span>${pct(gp)}</span>`;
+    ch.title = 'Show this colour';
+    ch.onclick = () => showMain(gp.rgb, pct(gp) + ' of the picture');
+    return ch;
+  }));
+  // A screenshot of one colour: show that colour straight away.
+  if (shown.length) showMain(shown[0].rgb, shown[0].n / total > .9 ? null : pct(shown[0]) + ' of the picture');
+}
+
+// ---- picking from the picture ----
+function at(e) {
+  const r = img.getBoundingClientRect();
+  const x = Math.min(W - 1, Math.max(0, Math.floor((e.clientX - r.left) * W / r.width)));
+  const y = Math.min(H - 1, Math.max(0, Math.floor((e.clientY - r.top) * H / r.height)));
+  const i = (y * W + x) * 4;
+  return { x, y, rgb: [data[i], data[i + 1], data[i + 2]] };
+}
+function drawLoupe(e, p) {
+  const sr = stage.getBoundingClientRect(), N = 11, Z = 132 / N;
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = '#888'; lctx.fillRect(0, 0, 132, 132);
+  lctx.drawImage(img, p.x - 5, p.y - 5, N, N, 0, 0, 132, 132);
+  lctx.strokeStyle = lum(...p.rgb) > .35 ? '#000' : '#fff'; lctx.lineWidth = 2;
+  lctx.strokeRect(5 * Z, 5 * Z, Z, Z);
+  let lx = e.clientX - sr.left + 24, ly = e.clientY - sr.top - 156;
+  if (lx + 140 > sr.width) lx = e.clientX - sr.left - 156;
+  if (ly < 0) ly = e.clientY - sr.top + 24;
+  loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px'; loupe.style.display = 'block';
+}
+let lastHex = '';
+img.addEventListener('pointermove', e => {
+  if (!data) return;
+  const p = at(e); drawLoupe(e, p);
+  const hex = toHex(...p.rgb);
+  if (hex !== lastHex) { lastHex = hex; $('#liveWrap').hidden = false; $('#live').replaceChildren(card(p.rgb, { compact: true })); }
+});
+img.addEventListener('pointerleave', () => { loupe.style.display = 'none'; });
+img.addEventListener('pointerup', e => { if (!data) return; const p = at(e); keep(p.rgb); showMain(p.rgb); if (e.pointerType !== 'mouse') loupe.style.display = 'none'; });
+img.addEventListener('pointerdown', e => { if (data && e.pointerType !== 'mouse') drawLoupe(e, at(e)); });
+
+// ---- paste, drop, choose ----
+function parseColour(t) {
+  t = t.trim();
+  let m = t.match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+  if (m) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  m = t.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i);
+  if (m) return m.slice(1, 4).map(n => Math.min(255, +n));
+  return null;
+}
+document.addEventListener('paste', e => {
+  const items = [...(e.clipboardData?.items || [])];
+  const pic = items.find(it => it.type.startsWith('image/'));
+  if (pic) { e.preventDefault(); load(pic.getAsFile()); return; }
+  const text = e.clipboardData?.getData('text');
+  const rgb = text && parseColour(text);
+  if (rgb) { e.preventDefault(); keep(rgb); showMain(rgb); }
+  else if (text) toast('Copy a screenshot first, then paste it here');
+});
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; });
+stage.addEventListener('click', () => { if (stage.classList.contains('empty')) $('#file').click(); });
+['dragenter', 'dragover'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.remove('drag'); }));
+stage.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) load(f); });
+</script>
+</body>
+</html>

@@ -2,174 +2,377 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Screenshot colours</title>
-<meta name="description" content="Paste a screenshot and get every colour in it as HEX, RGB, HSL, HSV and CMYK.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Screenshot Colour Picker – get HEX, RGB &amp; CMYK color codes from any image</title>
+<meta name="description" content="Paste a screenshot and get its colours as HEX, RGB, HSL, HSB and CMYK straight away. A free color picker from any image: no sign-up, nothing uploaded, works on phones and computers.">
+<meta name="keywords" content="color picker from image, colour picker from screenshot, hex code from image, image color picker, cmyk from image, rgb from screenshot, eyedropper online, palette from image">
+<link rel="canonical" href="https://jeffrey-nz.github.io/screenshot-colours/">
+<meta name="theme-color" content="#7c5cff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Colours">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Screenshot Colour Picker">
+<meta property="og:title" content="Screenshot Colour Picker – paste a screenshot, get the colour codes">
+<meta property="og:description" content="Screenshot a colour, paste it, and get its HEX, RGB, HSL and CMYK codes. Free, and nothing is uploaded.">
+<meta property="og:url" content="https://jeffrey-nz.github.io/screenshot-colours/">
+<meta property="og:image" content="https://jeffrey-nz.github.io/screenshot-colours/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jeffrey-nz.github.io/screenshot-colours/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Screenshot Colour Picker","url":"https://jeffrey-nz.github.io/screenshot-colours/","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste a screenshot and get its colours as HEX, RGB, HSL, HSB and CMYK. Nothing is uploaded.","image":"https://jeffrey-nz.github.io/screenshot-colours/og.png"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I find the HEX code of a colour in a screenshot?","acceptedAnswer":{"@type":"Answer","text":"Take a screenshot of the colour, open Screenshot Colour Picker and paste it (Ctrl+V on Windows, Command+V on a Mac). The HEX code shows straight away. Click anywhere on the picture to get the code of that exact pixel."}},
+{"@type":"Question","name":"Is my picture uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The picture is read inside your browser and never leaves your device."}},
+{"@type":"Question","name":"Does it work on a phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Take a screenshot, open the page and tap Choose image. On Android you can install it and share screenshots straight to it."}},
+{"@type":"Question","name":"What is the difference between RGB, HEX and CMYK?","acceptedAnswer":{"@type":"Answer","text":"RGB and HEX describe a colour on a screen as red, green and blue light; HEX is the same numbers written for websites. CMYK describes ink for printing: cyan, magenta, yellow and black."}},
+{"@type":"Question","name":"Can I pick a colour without taking a screenshot?","acceptedAnswer":{"@type":"Answer","text":"In Chrome or Edge on a computer, press Pick from screen and click any colour anywhere on your screen."}}
+]}]}
+</script>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e1dc;--accent:#2f5bea}
-@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#f1f1f3;--mute:#9a9aa2;--line:#2e2e33;--accent:#7d9bff}}
+@property --c{syntax:'<color>';inherits:true;initial-value:#7c5cff}
+:root{--c:#7c5cff;--bg:#f7f6fb;--card:rgba(255,255,255,.78);--solid:#fff;--ink:#16141f;--mute:#6c6880;--line:rgba(22,20,31,.09);--brand1:#7c5cff;--brand2:#ff5c8a;--r:18px;transition:--c .45s ease}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0e17;--card:rgba(30,28,42,.72);--solid:#1b1a26;--ink:#f3f1fb;--mute:#a19db5;--line:rgba(255,255,255,.08)}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:20px 24px 8px;max-width:1400px;margin:auto}
-h1{margin:0 0 4px;font-size:22px}
-header p{margin:0;color:var(--mute)}
-kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
-.btn{display:inline-block;cursor:pointer;color:var(--accent);text-decoration:underline}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:16px 24px 40px;max-width:1400px;margin:auto}
-@media (max-width:860px){main{grid-template-columns:1fr}}
-#stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:320px;display:flex;align-items:flex-start;justify-content:center;padding:12px}
-#stage.empty{border:2px dashed var(--line);align-items:center;cursor:pointer}
-#stage.drag{border-color:var(--accent)}
-#drop{text-align:center;color:var(--mute);padding:40px 20px}
-#drop strong{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
-#stage:not(.empty) #drop{display:none}
-#stage.empty #img{display:none}
-#img{max-width:100%;height:auto;cursor:crosshair;touch-action:none;image-rendering:auto;border-radius:4px}
-#loupe{position:absolute;pointer-events:none;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;width:132px;height:132px}
-aside{display:flex;flex-direction:column;gap:14px}
-@media (min-width:861px){aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:8px 0 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.sw{height:74px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-weight:600}
-.sw small{font-weight:400;opacity:.8}
-.sw .x,.sw .all{border:0;background:rgba(0,0,0,.18);color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font:inherit;font-size:12px}
-.sw .tools{display:flex;gap:6px}
-.rows{display:flex;flex-direction:column}
-.row{display:flex;justify-content:space-between;gap:10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;padding:7px 10px;cursor:pointer;text-align:left}
-.row:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.row b{font-size:12px;color:var(--mute);font-weight:600;width:48px;flex:none}
-.row span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;flex:1}
-.row i{font-style:normal;font-size:12px;color:var(--mute)}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vw 50vh at 85% -10%,color-mix(in srgb,var(--c) 38%,transparent),transparent 70%),
+ radial-gradient(50vw 50vh at -10% 20%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%)}
+:where(button,label.btn){font:inherit;cursor:pointer}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,28px);max-width:1440px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:16px;letter-spacing:-.01em}
+.top nav{display:flex;gap:6px;align-items:center}
+.top nav a,.top nav button{border:0;background:none;color:var(--mute);text-decoration:none;padding:7px 11px;border-radius:999px;font-size:14px}
+.top nav a:hover,.top nav button:hover{background:var(--line);color:var(--ink)}
+#install{background:var(--ink);color:var(--bg)}
+#install:hover{background:var(--ink);color:var(--bg);opacity:.85}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:4px clamp(14px,3vw,28px) 30px;max-width:1440px;margin:auto}
+@media (max-width:900px){.app{grid-template-columns:1fr}.top .hide-sm{display:none}}
+.glass{background:var(--card);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 40px -18px rgba(20,10,60,.25)}
+/* stage */
+.stage{position:relative;min-height:clamp(300px,60vh,560px);display:flex;flex-direction:column;overflow:hidden}
+.welcome{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,5vw,56px);gap:18px}
+.stage:not(.empty) .welcome{display:none}
+.canvasWrap{display:flex;flex-direction:column;flex:1;min-height:0}
+.stage.empty .canvasWrap{display:none}
+.stage:not(.empty){min-height:0}
+h1{font-size:clamp(34px,5.2vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0;font-weight:800}
+.grad{background:linear-gradient(90deg,var(--brand1),var(--brand2) 60%,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;color:var(--mute);margin:0;max-width:34em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.primary,.ghost{border:0;border-radius:14px;padding:13px 20px;font-weight:650;font-size:15.5px;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .2s}
+.primary{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;box-shadow:0 10px 28px -10px var(--brand1)}
+.primary:hover,.ghost:hover{transform:translateY(-1px)}
+.ghost{background:var(--solid);color:var(--ink);border:1px solid var(--line)}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;padding:8px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.steps li{background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}
+.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;margin-right:6px}
+.steps .keys{display:block;margin-top:6px;color:var(--ink)}
+kbd{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 6px;background:var(--bg);display:inline-block;margin:1px}
+.drophint{color:var(--mute);font-size:13.5px;margin:0}
+body.dragging .stage{outline:3px dashed var(--brand1);outline-offset:-10px}
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar .tip{color:var(--mute);font-size:13.5px;flex:1}
+@media (max-width:600px){.toolbar .tip{display:none}.toolbar{justify-content:flex-end}#dims{margin-right:auto}}
+#dims{font:12px ui-monospace,Consolas,monospace;color:var(--mute);background:var(--line);padding:3px 8px;border-radius:999px}
+.chipbtn{border:1px solid var(--line);background:var(--solid);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.chipbtn:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.imgbox{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/18px 18px}
+#img{max-width:100%;height:auto;cursor:crosshair;touch-action:none;border-radius:6px;box-shadow:0 6px 24px -10px rgba(0,0,0,.35)}
+.loupe{position:absolute;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:6px;z-index:5}
+.loupe canvas{width:154px;height:154px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.loupe span{font:700 13px ui-monospace,Consolas,monospace;background:#111;color:#fff;padding:4px 9px;border-radius:999px}
+/* panel */
+.panel{display:flex;flex-direction:column;gap:14px}
+@media (min-width:901px){.panel{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}}
+.result{overflow:hidden}
+.hero{min-height:150px;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;background:var(--c);transition:background .45s}
+.hero .hx{font:800 34px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.02em;border:0;background:none;color:inherit;padding:0;text-align:left}
+.hero .nm{font-weight:600;opacity:.85;margin-top:4px}
+.hero .bar{display:flex;justify-content:space-between;align-items:center}
+.hero .bar small{opacity:.8;font-weight:600}
+.hero .pill{border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;background:rgba(0,0,0,.16);color:inherit}
+.hero .pill:hover{background:rgba(0,0,0,.26)}
+.placeholder{padding:26px 18px;color:var(--mute);text-align:center}
+.placeholder .dots{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.placeholder .dots i{width:26px;height:26px;border-radius:50%;display:block}
+.rows{display:flex;flex-direction:column;padding:6px}
+.row{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:9px 10px;border-radius:10px;text-align:left}
+.row:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.row b{font-size:11.5px;letter-spacing:.06em;color:var(--mute)}
+.row span{font:14.5px ui-monospace,SFMono-Regular,Consolas,monospace}
+.row i{font-style:normal;font-size:12px;color:var(--mute);opacity:0;transition:opacity .15s}
+.row:hover i,.row:focus-visible i{opacity:1}
+.row.ok i{opacity:1;color:#18a957}
+.sub{padding:4px 16px 16px}
+.sub h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:8px 0}
+.shades{display:grid;grid-template-columns:repeat(9,1fr);border-radius:10px;overflow:hidden;height:38px}
+.shades button{border:0;padding:0;position:relative}
+.shades button.me{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(0,0,0,.4)}
+.shades button:hover{transform:scaleY(1.12);z-index:1}
+.contrast{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contrast div{border-radius:10px;padding:10px 12px;background:var(--c);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.contrast div strong{font-size:20px}
+section.box{padding:14px 16px}
+.sechead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0}
 #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.chip{border:1px solid var(--line);border-radius:10px;height:64px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 6px;font-size:11px;font-family:ui-monospace,Consolas,monospace}
-.hint{color:var(--mute);font-size:13px;margin:0}
-#live .sw{height:52px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;opacity:0;transition:.18s;pointer-events:none;font-size:14px}
-#toast.on{opacity:1;transform:translateX(-50%)}
-footer{color:var(--mute);font-size:12px;text-align:center;padding:0 24px 24px}
+.chip{border:0;border-radius:12px;height:62px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:5px 7px;font:600 11px ui-monospace,Consolas,monospace;transition:transform .12s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.chip:hover{transform:translateY(-2px)}
+.chip.me{outline:3px solid var(--ink);outline-offset:2px}
+.picks{display:flex;flex-direction:column;gap:4px}
+.pick{display:grid;grid-template-columns:30px 1fr auto auto;align-items:center;gap:10px;border:0;background:none;color:inherit;padding:6px;border-radius:10px;text-align:left}
+.pick:hover{background:var(--line)}
+.pick i{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.pick span{font:600 14px ui-monospace,Consolas,monospace}
+.pick small{color:var(--mute);font-size:12.5px;text-align:right}
+.pick .x{opacity:.4;padding:2px 6px;border-radius:6px}
+.pick .x:hover{opacity:1;background:var(--line)}
+.hint{color:var(--mute);font-size:13.5px;margin:0}
+/* info */
+.info{max-width:1100px;margin:30px auto 0;padding:0 clamp(14px,3vw,28px)}
+.info h2.big{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;text-transform:none;color:var(--ink);margin:0 0 16px}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:34px}
+.cards3 .glass{padding:18px}
+.cards3 h3{margin:6px 0 6px;font-size:17px}
+.cards3 p{margin:0;color:var(--mute)}
+.cards3 .em{font-size:26px}
+details{border-bottom:1px solid var(--line);padding:14px 2px}
+summary{cursor:pointer;font-weight:650;font-size:16px}
+details p{color:var(--mute);margin:8px 0 0}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:40px 20px 30px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;font-size:14px;z-index:20;display:flex;gap:8px;align-items:center}
+#toast i{width:14px;height:14px;border-radius:50%;display:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:3px solid var(--brand1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Screenshot colours</h1>
-  <p>Take a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> on Windows, <kbd>⌘</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> on a Mac), then paste it here with <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>. You can also drop an image or <label class="btn">choose a file<input id="file" type="file" accept="image/*" hidden></label>. Click any spot on the picture to get that exact colour. Click a value to copy it.</p>
+<div class="bg"></div>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30"> Screenshot Colour Picker</a>
+  <nav>
+    <button id="install" hidden>Install app</button>
+    <a href="#how" class="hide-sm">How it works</a>
+    <a href="https://github.com/jeffrey-nz/screenshot-colours" class="hide-sm">GitHub</a>
+  </nav>
 </header>
-<main>
-  <section id="stage" class="empty">
-    <div id="drop"><strong>Paste a screenshot here</strong>Ctrl+V / ⌘V, drag an image in, or tap to choose one.<br>You can paste a colour code too, like #3A7BD5.</div>
-    <canvas id="img"></canvas>
-    <canvas id="loupe" width="132" height="132"></canvas>
+
+<main class="app">
+  <section id="stage" class="stage glass empty" aria-label="Your picture">
+    <div class="welcome">
+      <h1>Screenshot a colour.<br>Paste it.<br><span class="grad">Get the code.</span></h1>
+      <p class="lead">HEX, RGB, HSL, HSB and CMYK for any colour you can see on your screen, plus every colour in the picture. Free, and nothing is uploaded.</p>
+      <div class="actions">
+        <button id="pasteBtn" class="primary" type="button">📋 Paste screenshot</button>
+        <label class="ghost btn" tabindex="0">🖼️ Choose image<input id="file" type="file" accept="image/*" hidden></label>
+        <button id="eyeBtn" class="ghost" type="button" hidden>💧 Pick from screen</button>
+        <button id="demoBtn" class="link" type="button">or try an example</button>
+      </div>
+      <ol class="steps">
+        <li><b>1</b>Screenshot the colour<span class="keys" id="shotKeys"></span></li>
+        <li><b>2</b>Paste it here<span class="keys" id="pasteKeys"></span></li>
+        <li><b>3</b>Tap a code to copy it<span class="keys">or click the picture for any pixel</span></li>
+      </ol>
+      <p class="drophint">You can also drag a picture onto this page, or paste a code like <code>#3A7BD5</code> to convert it.</p>
+    </div>
+    <div class="canvasWrap">
+      <div class="toolbar">
+        <span id="dims"></span>
+        <span class="tip">Click anywhere on the picture to get that pixel's colour</span>
+        <button id="eyeBtn2" class="chipbtn" type="button" hidden>💧 Pick from screen</button>
+        <button id="newBtn" class="chipbtn" type="button">＋ New picture</button>
+      </div>
+      <div class="imgbox"><canvas id="img"></canvas></div>
+    </div>
+    <div id="loupe" class="loupe"><canvas width="154" height="154"></canvas><span></span></div>
   </section>
-  <aside>
-    <div id="liveWrap" hidden><h2>Under the pointer</h2><div id="live"></div></div>
-    <div id="mainWrap" hidden><h2>This colour</h2><div id="main"></div></div>
-    <div id="palWrap" hidden><h2>Colours in the picture</h2><p class="hint">Biggest areas first. Click one for its details.</p><div id="palette"></div></div>
-    <div><h2>Your colours</h2><div id="picked" style="display:flex;flex-direction:column;gap:12px"><p class="hint" id="noPicks">Click the picture to keep a colour here.</p></div></div>
+
+  <aside class="panel">
+    <div id="result" class="result glass" aria-live="polite">
+      <div class="placeholder">
+        <div class="dots"><i style="background:#7c5cff"></i><i style="background:#ff5c8a"></i><i style="background:#ffb347"></i><i style="background:#06d6a0"></i><i style="background:#118ab2"></i></div>
+        Your colour's codes will appear here.
+      </div>
+    </div>
+    <section id="palWrap" class="box glass" hidden>
+      <div class="sechead"><h2>Colours in the picture</h2><button id="copyPal" class="chipbtn" type="button">Copy all</button></div>
+      <div id="palette"></div>
+    </section>
+    <section class="box glass">
+      <div class="sechead"><h2>Your picks</h2><span><button id="copyPicks" class="chipbtn" type="button" hidden>Copy all</button> <button id="clearPicks" class="chipbtn" type="button" hidden>Clear</button></span></div>
+      <div id="picks" class="picks"></div>
+      <p class="hint" id="noPicks">Every colour you pick is kept here, even after you close the page.</p>
+    </section>
   </aside>
 </main>
-<footer>Everything happens in your browser: the picture is never uploaded. CMYK is a plain conversion from RGB; a printer's own colour profile can shift it slightly.</footer>
-<div id="toast"></div>
+
+<section id="how" class="info">
+  <h2 class="big">How it works</h2>
+  <div class="cards3">
+    <div class="glass"><div class="em">📸</div><h3>Screenshot the colour</h3><p>On Windows press <kbd>Win</kbd><kbd>Shift</kbd><kbd>S</kbd>, on a Mac <kbd>⌘</kbd><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>4</kbd>, on a phone use its screenshot buttons. Grab just the colour, or a whole page.</p></div>
+    <div class="glass"><div class="em">📋</div><h3>Paste it here</h3><p>Press <kbd>Ctrl</kbd><kbd>V</kbd> or <kbd>⌘</kbd><kbd>V</kbd>, tap Paste screenshot, or choose the picture. The main colour shows at once, with every other colour in the picture underneath.</p></div>
+    <div class="glass"><div class="em">✨</div><h3>Copy the code</h3><p>Tap HEX, RGB, HSL, HSB or CMYK to copy it. Click the picture to get one exact pixel, with a magnifier to aim. Lighter and darker versions are there too.</p></div>
+  </div>
+  <h2 class="big">Questions</h2>
+  <details><summary>How do I find the HEX code of a colour in a screenshot?</summary><p>Take a screenshot of the colour, open this page and paste it (Ctrl+V on Windows, ⌘+V on a Mac). The HEX code shows straight away. Click anywhere on the picture to get the code of that exact pixel.</p></details>
+  <details><summary>Is my picture uploaded anywhere?</summary><p>No. The picture is read inside your browser and never leaves your device. Your picks are saved in this browser only.</p></details>
+  <details><summary>Does it work on a phone?</summary><p>Yes. Take a screenshot, open the page and tap Choose image (or Paste screenshot if you copied it). On Android you can install it from the browser menu and then share screenshots straight to it.</p></details>
+  <details><summary>What's the difference between RGB, HEX and CMYK?</summary><p>RGB and HEX describe a colour on a screen as red, green and blue light; HEX is the same three numbers written the way websites use them. CMYK describes ink for printing: cyan, magenta, yellow and black. The CMYK here is a plain conversion, so a printer's own colour profile may shift it slightly.</p></details>
+  <details><summary>Can I pick a colour without taking a screenshot?</summary><p>In Chrome or Edge on a computer, press Pick from screen and click any colour anywhere on your screen, even outside the browser.</p></details>
+  <details><summary>Why is the colour slightly different from the original?</summary><p>Screenshots are exact, but some apps compress pictures (JPEG, messaging apps) or show them through a colour profile. For the truest colour, paste the screenshot straight from the clipboard rather than a photo of the screen.</p></details>
+</section>
+
+<footer>Free and open source · <a href="https://github.com/jeffrey-nz/screenshot-colours">github.com/jeffrey-nz/screenshot-colours</a> · Nothing you paste leaves your device.</footer>
+<div id="toast"><i></i><span></span></div>
+
 <script>
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), img = $('#img'), loupe = $('#loupe');
-const ctx = img.getContext('2d', { willReadFrequently: true });
-const lctx = loupe.getContext('2d');
-let data = null, W = 0, H = 0;
+const stage = $('#stage'), img = $('#img'), loupe = $('#loupe'), lcan = loupe.querySelector('canvas'), lab = loupe.querySelector('span');
+const ctx = img.getContext('2d', { willReadFrequently: true }), lctx = lcan.getContext('2d');
+const ua = navigator.userAgent, isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || ua), isPhone = /Android|iPhone|iPad|iPod|Mobile/.test(ua);
+let data = null, W = 0, H = 0, current = null, palGroups = [];
 
-// ---- colour maths ----
+// ---------- colour maths ----------
 const hex2 = n => n.toString(16).padStart(2, '0').toUpperCase();
-const toHex = (r, g, b) => '#' + hex2(r) + hex2(g) + hex2(b);
-function toHsl(r, g, b) {
+const toHex = ([r, g, b]) => '#' + hex2(r) + hex2(g) + hex2(b);
+function toHsl([r, g, b]) {
   r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  let h = 0, s = 0; const l = (mx + mn) / 2;
-  if (d) {
-    s = d / (1 - Math.abs(2 * l - 1));
-    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h = (h * 60 + 360) % 360;
-  }
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
   return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
 }
-function toHsv(r, g, b) {
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  const [h] = toHsl(r, g, b);
-  return [h, mx ? Math.round(d / mx * 100) : 0, Math.round(mx / 255 * 100)];
-}
-function toCmyk(r, g, b) {
+function toHsv(rgb) { const mx = Math.max(...rgb), mn = Math.min(...rgb); return [toHsl(rgb)[0], mx ? Math.round((mx - mn) / mx * 100) : 0, Math.round(mx / 255 * 100)]; }
+function toCmyk([r, g, b]) {
   const k = 1 - Math.max(r, g, b) / 255;
   if (k >= 1) return [0, 0, 0, 100];
   const f = v => Math.round((1 - v / 255 - k) / (1 - k) * 100);
   return [f(r), f(g), f(b), Math.round(k * 100)];
 }
-const lum = (r, g, b) => { const c = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * c(r) + .7152 * c(g) + .0722 * c(b); };
+const lum = ([r, g, b]) => { const c = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * c(r) + .7152 * c(g) + .0722 * c(b); };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const inkFor = rgb => ratio(rgb, [255, 255, 255]) >= ratio(rgb, [17, 17, 17]) ? '#fff' : '#111';
 const dist = (a, b) => { const rm = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
-const NAMES = 'aliceblue f0f8ff,antiquewhite faebd7,aqua 00ffff,aquamarine 7fffd4,azure f0ffff,beige f5f5dc,bisque ffe4c4,black 000000,blanchedalmond ffebcd,blue 0000ff,blueviolet 8a2be2,brown a52a2a,burlywood deb887,cadetblue 5f9ea0,chartreuse 7fff00,chocolate d2691e,coral ff7f50,cornflowerblue 6495ed,cornsilk fff8dc,crimson dc143c,darkblue 00008b,darkcyan 008b8b,darkgoldenrod b8860b,darkgray a9a9a9,darkgreen 006400,darkkhaki bdb76b,darkmagenta 8b008b,darkolivegreen 556b2f,darkorange ff8c00,darkorchid 9932cc,darkred 8b0000,darksalmon e9967a,darkseagreen 8fbc8f,darkslateblue 483d8b,darkslategray 2f4f4f,darkturquoise 00ced1,darkviolet 9400d3,deeppink ff1493,deepskyblue 00bfff,dimgray 696969,dodgerblue 1e90ff,firebrick b22222,floralwhite fffaf0,forestgreen 228b22,fuchsia ff00ff,gainsboro dcdcdc,ghostwhite f8f8ff,gold ffd700,goldenrod daa520,gray 808080,green 008000,greenyellow adff2f,honeydew f0fff0,hotpink ff69b4,indianred cd5c5c,indigo 4b0082,ivory fffff0,khaki f0e68c,lavender e6e6fa,lavenderblush fff0f5,lawngreen 7cfc00,lemonchiffon fffacd,lightblue add8e6,lightcoral f08080,lightcyan e0ffff,lightgoldenrodyellow fafad2,lightgray d3d3d3,lightgreen 90ee90,lightpink ffb6c1,lightsalmon ffa07a,lightseagreen 20b2aa,lightskyblue 87cefa,lightslategray 778899,lightsteelblue b0c4de,lightyellow ffffe0,lime 00ff00,limegreen 32cd32,linen faf0e6,maroon 800000,mediumaquamarine 66cdaa,mediumblue 0000cd,mediumorchid ba55d3,mediumpurple 9370db,mediumseagreen 3cb371,mediumslateblue 7b68ee,mediumspringgreen 00fa9a,mediumturquoise 48d1cc,mediumvioletred c71585,midnightblue 191970,mintcream f5fffa,mistyrose ffe4e1,moccasin ffe4b5,navajowhite ffdead,navy 000080,oldlace fdf5e6,olive 808000,olivedrab 6b8e23,orange ffa500,orangered ff4500,orchid da70d6,palegoldenrod eee8aa,palegreen 98fb98,paleturquoise afeeee,palevioletred db7093,papayawhip ffefd5,peachpuff ffdab9,peru cd853f,pink ffc0cb,plum dda0dd,powderblue b0e0e6,purple 800080,rebeccapurple 663399,red ff0000,rosybrown bc8f8f,royalblue 4169e1,saddlebrown 8b4513,salmon fa8072,sandybrown f4a460,seagreen 2e8b57,seashell fff5ee,sienna a0522d,silver c0c0c0,skyblue 87ceeb,slateblue 6a5acd,slategray 708090,snow fffafa,springgreen 00ff7f,steelblue 4682b4,tan d2b48c,teal 008080,thistle d8bfd8,tomato ff6347,turquoise 40e0d0,violet ee82ee,wheat f5deb3,white ffffff,whitesmoke f5f5f5,yellow ffff00,yellowgreen 9acd32'
-  .split(',').map(s => { const [n, h] = s.split(' '); return [n, [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4), 16)]]; });
-function nearestName(rgb) {
-  let best = null, bd = Infinity;
+const NAMES = 'alice blue f0f8ff,antique white faebd7,aqua 00ffff,aquamarine 7fffd4,azure f0ffff,beige f5f5dc,bisque ffe4c4,black 000000,blanched almond ffebcd,blue 0000ff,blue violet 8a2be2,brown a52a2a,burlywood deb887,cadet blue 5f9ea0,chartreuse 7fff00,chocolate d2691e,coral ff7f50,cornflower blue 6495ed,cornsilk fff8dc,crimson dc143c,dark blue 00008b,dark cyan 008b8b,dark goldenrod b8860b,dark grey a9a9a9,dark green 006400,dark khaki bdb76b,dark magenta 8b008b,dark olive green 556b2f,dark orange ff8c00,dark orchid 9932cc,dark red 8b0000,dark salmon e9967a,dark sea green 8fbc8f,dark slate blue 483d8b,dark slate grey 2f4f4f,dark turquoise 00ced1,dark violet 9400d3,deep pink ff1493,deep sky blue 00bfff,dim grey 696969,dodger blue 1e90ff,firebrick b22222,floral white fffaf0,forest green 228b22,fuchsia ff00ff,gainsboro dcdcdc,ghost white f8f8ff,gold ffd700,goldenrod daa520,grey 808080,green 008000,green yellow adff2f,honeydew f0fff0,hot pink ff69b4,indian red cd5c5c,indigo 4b0082,ivory fffff0,khaki f0e68c,lavender e6e6fa,lavender blush fff0f5,lawn green 7cfc00,lemon chiffon fffacd,light blue add8e6,light coral f08080,light cyan e0ffff,light goldenrod fafad2,light grey d3d3d3,light green 90ee90,light pink ffb6c1,light salmon ffa07a,light sea green 20b2aa,light sky blue 87cefa,light slate grey 778899,light steel blue b0c4de,light yellow ffffe0,lime 00ff00,lime green 32cd32,linen faf0e6,maroon 800000,medium aquamarine 66cdaa,medium blue 0000cd,medium orchid ba55d3,medium purple 9370db,medium sea green 3cb371,medium slate blue 7b68ee,medium spring green 00fa9a,medium turquoise 48d1cc,medium violet red c71585,midnight blue 191970,mint cream f5fffa,misty rose ffe4e1,moccasin ffe4b5,navajo white ffdead,navy 000080,old lace fdf5e6,olive 808000,olive drab 6b8e23,orange ffa500,orange red ff4500,orchid da70d6,pale goldenrod eee8aa,pale green 98fb98,pale turquoise afeeee,pale violet red db7093,papaya whip ffefd5,peach puff ffdab9,peru cd853f,pink ffc0cb,plum dda0dd,powder blue b0e0e6,purple 800080,rebecca purple 663399,red ff0000,rosy brown bc8f8f,royal blue 4169e1,saddle brown 8b4513,salmon fa8072,sandy brown f4a460,sea green 2e8b57,seashell fff5ee,sienna a0522d,silver c0c0c0,sky blue 87ceeb,slate blue 6a5acd,slate grey 708090,snow fffafa,spring green 00ff7f,steel blue 4682b4,tan d2b48c,teal 008080,thistle d8bfd8,tomato ff6347,turquoise 40e0d0,violet ee82ee,wheat f5deb3,white ffffff,white smoke f5f5f5,yellow ffff00,yellow green 9acd32'
+  .split(',').map(s => { const h = s.slice(-6); return [s.slice(0, -7), [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))]; });
+function nameOf(rgb) {
+  let best = '', bd = Infinity;
   for (const [n, c] of NAMES) { const d = dist(rgb, c); if (d < bd) { bd = d; best = n; } }
-  return (bd < 1 ? '' : '≈ ') + best.replace(/(dark|light|medium|pale|deep|hot|dim|dodger|fire|forest|ghost|green|lawn|lemon|lime|midnight|mint|misty|navajo|old|olive|orange|papaya|peach|powder|rebecca|rosy|royal|saddle|sandy|sea|sky|slate|spring|steel|blanched|antique|alice|cadet|cornflower|floral|indian|lavender|light|yellow|golden|blue|violet|white|sea)(?=[a-z])/g, '$1 ');
+  const t = (bd < 1 ? '' : 'close to ') + best;
+  return t[0].toUpperCase() + t.slice(1);
+}
+function formats(rgb) {
+  const [h, s, l] = toHsl(rgb), [hh, sv, v] = toHsv(rgb), [c, m, y, k] = toCmyk(rgb);
+  return [['HEX', toHex(rgb)], ['RGB', `rgb(${rgb.join(', ')})`], ['HSL', `hsl(${h}, ${s}%, ${l}%)`], ['HSB', `${hh}°, ${sv}%, ${v}%`], ['CMYK', `${c}%, ${m}%, ${y}%, ${k}%`]];
+}
+function parseColour(t) {
+  t = (t || '').trim();
+  let m = t.match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+  if (m) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  m = t.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i);
+  return m ? m.slice(1, 4).map(n => Math.min(255, +n)) : null;
 }
 
-function formats(r, g, b) {
-  const [h, s, l] = toHsl(r, g, b), [hh, sv, v] = toHsv(r, g, b), [c, m, y, k] = toCmyk(r, g, b);
-  return [
-    ['HEX', toHex(r, g, b)],
-    ['RGB', `rgb(${r}, ${g}, ${b})`],
-    ['HSL', `hsl(${h}, ${s}%, ${l}%)`],
-    ['HSB', `${hh}°, ${sv}%, ${v}%`, 'HSV'],
-    ['CMYK', `${c}%, ${m}%, ${y}%, ${k}%`],
-  ];
-}
-
-function card(rgb, opts = {}) {
-  const [r, g, b] = rgb, hex = toHex(r, g, b);
-  const fg = lum(r, g, b) > .35 ? '#111' : '#fff';
-  const el = document.createElement('div');
-  el.className = 'card';
-  const f = formats(r, g, b);
-  el.innerHTML = `<div class="sw" style="background:${hex};color:${fg}">
-      <span>${nearestName(rgb)}${opts.pct ? ` <small>· ${opts.pct}</small>` : ''}</span>
-      <span class="tools"><button class="all" title="Copy every format">copy all</button>${opts.remove ? '<button class="x" title="Remove">✕</button>' : ''}</span></div>
-    <div class="rows">${opts.compact ? '' : f.map(([lab, val, alt]) => `<button class="row" data-v="${val}"><b>${lab}</b><span>${val}</span><i>copy</i></button>`).join('')}</div>`;
-  if (opts.compact) el.querySelector('.rows').innerHTML = `<button class="row" data-v="${hex}"><b>HEX</b><span>${hex}</span><i>click picture to keep</i></button>`;
-  el.querySelectorAll('.row').forEach(bt => bt.onclick = () => copy(bt.dataset.v));
-  el.querySelector('.all').onclick = () => copy(f.map(([lab, val]) => `${lab}: ${val}`).join('\n'));
-  if (opts.remove) el.querySelector('.x').onclick = () => { el.remove(); if (!$('#picked .card')) $('#noPicks').hidden = false; };
-  return el;
-}
-
-function keep(rgb) {
-  $('#noPicks').hidden = true;
-  $('#picked').prepend(card(rgb, { remove: true }));
-  toast('Kept ' + toHex(...rgb));
-}
-function showMain(rgb, pct) {
-  $('#mainWrap').hidden = false;
-  $('#main').replaceChildren(card(rgb, { pct }));
-}
-
-// ---- clipboard / toast ----
+// ---------- toast + copy ----------
 let tt;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1400); }
-async function copy(text) {
+function toast(msg, rgb) {
+  const t = $('#toast'), dot = t.querySelector('i');
+  t.querySelector('span').textContent = msg;
+  dot.style.display = rgb ? 'block' : 'none'; if (rgb) dot.style.background = toHex(rgb);
+  t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600);
+}
+async function copy(text, label, rgb) {
   try { await navigator.clipboard.writeText(text); }
   catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-  toast('Copied ' + (text.includes('\n') ? 'all formats' : text));
+  toast('Copied ' + (label || text), rgb);
 }
 
-// ---- loading a picture ----
+// ---------- the result panel ----------
+function show(rgb, note) {
+  current = rgb;
+  const hex = toHex(rgb), ink = inkFor(rgb);
+  document.documentElement.style.setProperty('--c', hex);
+  document.querySelector('meta[name=theme-color]').content = hex;
+  const f = formats(rgb);
+  const steps = [.8, .6, .4, .2, 0, .2, .4, .6, .8].map((t, i) => i < 4 ? mix(rgb, [255, 255, 255], t) : i === 4 ? rgb : mix(rgb, [0, 0, 0], t));
+  const cw = ratio(rgb, [255, 255, 255]), cb = ratio(rgb, [0, 0, 0]);
+  const grade = r => r >= 7 ? 'AAA ✓' : r >= 4.5 ? 'AA ✓' : r >= 3 ? 'big text' : 'hard to read';
+  const res = $('#result');
+  res.innerHTML = `
+    <div class="hero" style="background:${hex};color:${ink}">
+      <div class="bar"><small>${note || ''}</small><button class="pill" data-all>Copy all</button></div>
+      <div><button class="hx" title="Copy HEX">${hex}</button><div class="nm">${nameOf(rgb)}</div></div>
+    </div>
+    <div class="rows">${f.map(([k, v]) => `<button class="row" data-v="${v}" data-k="${k}"><b>${k}</b><span>${v}</span><i>copy</i></button>`).join('')}</div>
+    <div class="sub"><h3>Lighter and darker</h3><div class="shades">${steps.map((s, i) => `<button title="${toHex(s)}" data-i="${i}" class="${i === 4 ? 'me' : ''}" style="background:${toHex(s)}"></button>`).join('')}</div></div>
+    <div class="sub"><h3>Text on this colour</h3><div class="contrast">
+      <div style="background:${hex};color:#fff"><strong>Aa</strong><span>${cw.toFixed(1)}:1 · ${grade(cw)}</span></div>
+      <div style="background:${hex};color:#000"><strong>Aa</strong><span>${cb.toFixed(1)}:1 · ${grade(cb)}</span></div></div></div>`;
+  res.querySelectorAll('.row').forEach(b => b.onclick = () => {
+    copy(b.dataset.v, b.dataset.k + ' ' + b.dataset.v, rgb);
+    b.classList.add('ok'); b.querySelector('i').textContent = 'copied ✓';
+    setTimeout(() => { b.classList.remove('ok'); b.querySelector('i').textContent = 'copy'; }, 1300);
+  });
+  res.querySelector('.hx').onclick = () => copy(hex, hex, rgb);
+  res.querySelector('[data-all]').onclick = () => copy(f.map(([k, v]) => `${k}: ${v}`).join('\n'), 'every format', rgb);
+  res.querySelectorAll('.shades button').forEach(b => b.onclick = () => { const s = steps[+b.dataset.i]; show(s, b.dataset.i === '4' ? note : (b.dataset.i < 4 ? 'Lighter version' : 'Darker version')); addPick(s, true); });
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('me', c.dataset.hex === hex));
+  if (window.innerWidth <= 900 && note !== 'quiet') res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---------- picks (kept in this browser) ----------
+let picks = [];
+try { picks = JSON.parse(localStorage.getItem('picks') || '[]').filter(h => parseColour(h)); } catch {}
+function savePicks() { try { localStorage.setItem('picks', JSON.stringify(picks)); } catch {} }
+function addPick(rgb, quiet) {
+  const hex = toHex(rgb);
+  picks = [hex, ...picks.filter(h => h !== hex)].slice(0, 40);
+  savePicks(); renderPicks();
+  if (!quiet) toast('Picked ' + hex, rgb);
+}
+function renderPicks() {
+  const box = $('#picks');
+  box.replaceChildren(...picks.map(hex => {
+    const rgb = parseColour(hex), b = document.createElement('button');
+    b.className = 'pick'; b.type = 'button';
+    b.innerHTML = `<i style="background:${hex}"></i><span>${hex}</span><small>${nameOf(rgb)}</small><b class="x" title="Remove">✕</b>`;
+    b.onclick = e => {
+      if (e.target.classList.contains('x')) { picks = picks.filter(h => h !== hex); savePicks(); renderPicks(); return; }
+      show(rgb, 'From your picks');
+    };
+    return b;
+  }));
+  const any = picks.length > 0;
+  $('#noPicks').hidden = any; $('#clearPicks').hidden = !any; $('#copyPicks').hidden = !any;
+}
+$('#clearPicks').onclick = () => { if (confirm('Clear all your picks?')) { picks = []; savePicks(); renderPicks(); } };
+$('#copyPicks').onclick = () => copy(picks.join('\n'), picks.length + ' colours');
+renderPicks();
+
+// ---------- loading a picture ----------
 function load(blob) {
+  if (!blob) return;
   const url = URL.createObjectURL(blob), im = new Image();
   im.onload = () => {
     W = img.width = im.naturalWidth; H = img.height = im.naturalHeight;
     ctx.drawImage(im, 0, 0);
     data = ctx.getImageData(0, 0, W, H).data;
     URL.revokeObjectURL(url);
-    // a tiny screenshot (say, one swatch) is shown bigger so it is easy to click
-    img.style.width = W < 400 ? Math.min(400, W * 8) + 'px' : '';
-    img.style.imageRendering = W < 400 ? 'pixelated' : 'auto';
+    const small = W < 360 && H < 360;   // one swatch: show it big so it is easy to click
+    img.style.width = small ? Math.min(360, W * 8) + 'px' : '';
+    img.style.imageRendering = small ? 'pixelated' : 'auto';
+    $('#dims').textContent = `${W} × ${H}`;
     stage.classList.remove('empty');
     analyse();
   };
@@ -177,47 +380,48 @@ function load(blob) {
   im.src = url;
 }
 
-// The main colours: bucket the pixels, then merge buckets that look alike.
+// Main colours: bucket the pixels, keep each bucket's commonest exact pixel, merge look-alikes.
 function analyse() {
-  const step = Math.max(1, Math.floor(Math.sqrt(W * H / 60000)));
+  const step = Math.max(1, Math.floor(Math.sqrt(W * H / 80000)));
   const buckets = new Map(); let total = 0;
   for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
     const i = (y * W + x) * 4;
     if (data[i + 3] < 128) continue;
-    const r = data[i], g = data[i + 1], b = data[i + 2];
-    const key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
-    let e = buckets.get(key);
-    if (!e) buckets.set(key, e = { n: 0, r: 0, g: 0, b: 0, ex: new Map() });
-    e.n++; e.r += r; e.g += g; e.b += b; total++;
-    const exact = (r << 16) | (g << 8) | b;
-    e.ex.set(exact, (e.ex.get(exact) || 0) + 1);
+    const r = data[i], g = data[i + 1], b = data[i + 2], key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
+    let e = buckets.get(key); if (!e) buckets.set(key, e = { n: 0, ex: new Map() });
+    e.n++; total++;
+    const exact = (r << 16) | (g << 8) | b; e.ex.set(exact, (e.ex.get(exact) || 0) + 1);
   }
-  // each bucket is represented by its commonest exact pixel, so a flat colour reads exactly
   const list = [...buckets.values()].map(e => {
     let best = 0, bn = -1; for (const [c, n] of e.ex) if (n > bn) { bn = n; best = c; }
     return { n: e.n, rgb: [best >> 16 & 255, best >> 8 & 255, best & 255] };
   }).sort((a, b) => b.n - a.n);
   const groups = [];
   for (const e of list) {
-    const near = groups.find(gp => dist(gp.rgb, e.rgb) < 45);
-    if (near) near.n += e.n; else if (groups.length < 12) groups.push({ ...e });
+    const near = groups.find(g => dist(g.rgb, e.rgb) < 45);
+    if (near) near.n += e.n; else if (groups.length < 14) groups.push({ ...e });
   }
-  const shown = groups.filter(gp => gp.n / total >= .004).sort((a, b) => b.n - a.n);
-  const pct = gp => { const p = gp.n / total * 100; return (p >= 10 ? Math.round(p) : p.toFixed(1)) + '%'; };
-  $('#palWrap').hidden = false;
-  $('#palette').replaceChildren(...shown.map(gp => {
-    const ch = document.createElement('div'), hex = toHex(...gp.rgb);
-    ch.className = 'chip'; ch.style.background = hex; ch.style.color = lum(...gp.rgb) > .35 ? '#111' : '#fff';
-    ch.innerHTML = `<span>${hex}</span><span>${pct(gp)}</span>`;
-    ch.title = 'Show this colour';
-    ch.onclick = () => showMain(gp.rgb, pct(gp) + ' of the picture');
-    return ch;
+  palGroups = groups.filter(g => g.n / total >= .004).sort((a, b) => b.n - a.n)
+    .map(g => ({ ...g, pct: (p => (p >= 10 ? Math.round(p) : p.toFixed(1)) + '%')(g.n / total * 100), share: g.n / total }));
+  $('#palWrap').hidden = !palGroups.length;
+  $('#palette').replaceChildren(...palGroups.map(g => {
+    const c = document.createElement('button'), hex = toHex(g.rgb);
+    c.className = 'chip'; c.type = 'button'; c.dataset.hex = hex;
+    c.style.background = hex; c.style.color = inkFor(g.rgb);
+    c.innerHTML = `<span>${hex}</span><span>${g.pct}</span>`;
+    c.title = `${hex}, ${g.pct} of the picture`;
+    c.onclick = () => { show(g.rgb, g.pct + ' of the picture'); addPick(g.rgb, true); };
+    return c;
   }));
-  // A screenshot of one colour: show that colour straight away.
-  if (shown.length) showMain(shown[0].rgb, shown[0].n / total > .9 ? null : pct(shown[0]) + ' of the picture');
+  if (palGroups.length) {
+    const top = palGroups[0];
+    show(top.rgb, top.share > .9 ? 'Your colour' : 'Main colour · ' + top.pct + ' of the picture');
+    addPick(top.rgb, true);
+  }
 }
+$('#copyPal').onclick = () => copy(palGroups.map(g => toHex(g.rgb)).join('\n'), palGroups.length + ' colours');
 
-// ---- picking from the picture ----
+// ---------- picking from the picture ----------
 function at(e) {
   const r = img.getBoundingClientRect();
   const x = Math.min(W - 1, Math.max(0, Math.floor((e.clientX - r.left) * W / r.width)));
@@ -226,51 +430,102 @@ function at(e) {
   return { x, y, rgb: [data[i], data[i + 1], data[i + 2]] };
 }
 function drawLoupe(e, p) {
-  const sr = stage.getBoundingClientRect(), N = 11, Z = 132 / N;
+  const sr = stage.getBoundingClientRect(), N = 11, Z = 154 / N;
   lctx.imageSmoothingEnabled = false;
-  lctx.fillStyle = '#888'; lctx.fillRect(0, 0, 132, 132);
-  lctx.drawImage(img, p.x - 5, p.y - 5, N, N, 0, 0, 132, 132);
-  lctx.strokeStyle = lum(...p.rgb) > .35 ? '#000' : '#fff'; lctx.lineWidth = 2;
-  lctx.strokeRect(5 * Z, 5 * Z, Z, Z);
-  let lx = e.clientX - sr.left + 24, ly = e.clientY - sr.top - 156;
-  if (lx + 140 > sr.width) lx = e.clientX - sr.left - 156;
-  if (ly < 0) ly = e.clientY - sr.top + 24;
-  loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px'; loupe.style.display = 'block';
+  lctx.fillStyle = '#777'; lctx.fillRect(0, 0, 154, 154);
+  lctx.drawImage(img, p.x - 5, p.y - 5, N, N, 0, 0, 154, 154);
+  lctx.strokeStyle = inkFor(p.rgb); lctx.lineWidth = 2; lctx.strokeRect(5 * Z, 5 * Z, Z, Z);
+  lab.textContent = toHex(p.rgb); lab.style.background = toHex(p.rgb); lab.style.color = inkFor(p.rgb);
+  const off = e.pointerType === 'mouse' ? 26 : 60;
+  let lx = e.clientX - sr.left + off, ly = e.clientY - sr.top - 200;
+  if (lx + 165 > sr.width) lx = e.clientX - sr.left - 154 - off;
+  if (ly < 4) ly = e.clientY - sr.top + off;
+  loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px'; loupe.style.display = 'flex';
 }
-let lastHex = '';
-img.addEventListener('pointermove', e => {
-  if (!data) return;
-  const p = at(e); drawLoupe(e, p);
-  const hex = toHex(...p.rgb);
-  if (hex !== lastHex) { lastHex = hex; $('#liveWrap').hidden = false; $('#live').replaceChildren(card(p.rgb, { compact: true })); }
-});
+img.addEventListener('pointermove', e => { if (data) drawLoupe(e, at(e)); });
 img.addEventListener('pointerleave', () => { loupe.style.display = 'none'; });
-img.addEventListener('pointerup', e => { if (!data) return; const p = at(e); keep(p.rgb); showMain(p.rgb); if (e.pointerType !== 'mouse') loupe.style.display = 'none'; });
-img.addEventListener('pointerdown', e => { if (data && e.pointerType !== 'mouse') drawLoupe(e, at(e)); });
+img.addEventListener('pointerdown', e => { if (data) { img.setPointerCapture(e.pointerId); drawLoupe(e, at(e)); } });
+img.addEventListener('pointerup', e => {
+  if (!data) return;
+  const p = at(e); show(p.rgb, `Pixel at ${p.x}, ${p.y}`); addPick(p.rgb);
+  if (e.pointerType !== 'mouse') loupe.style.display = 'none';
+});
 
-// ---- paste, drop, choose ----
-function parseColour(t) {
-  t = t.trim();
-  let m = t.match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
-  if (m) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
-  m = t.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i);
-  if (m) return m.slice(1, 4).map(n => Math.min(255, +n));
-  return null;
-}
+// ---------- ways in: paste, button, file, drop, eyedropper, share ----------
+const keyHtml = ks => ks.map(k => `<kbd>${k}</kbd>`).join('');
+$('#shotKeys').innerHTML = isPhone ? 'with your phone\'s screenshot buttons' : isMac ? keyHtml(['⌘', 'Ctrl', 'Shift', '4']) : keyHtml(['Win', 'Shift', 'S']);
+$('#pasteKeys').innerHTML = isPhone ? 'tap Paste screenshot or Choose image' : keyHtml([isMac ? '⌘' : 'Ctrl', 'V']) + ' or the button above';
+const pasteHint = isMac ? '⌘V' : 'Ctrl+V';
+
 document.addEventListener('paste', e => {
   const items = [...(e.clipboardData?.items || [])];
   const pic = items.find(it => it.type.startsWith('image/'));
   if (pic) { e.preventDefault(); load(pic.getAsFile()); return; }
-  const text = e.clipboardData?.getData('text');
-  const rgb = text && parseColour(text);
-  if (rgb) { e.preventDefault(); keep(rgb); showMain(rgb); }
-  else if (text) toast('Copy a screenshot first, then paste it here');
+  const text = e.clipboardData?.getData('text'), rgb = parseColour(text);
+  if (rgb) { e.preventDefault(); show(rgb, 'Pasted code'); addPick(rgb, true); }
+  else if (text && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) toast('Copy a screenshot first, then paste it here');
 });
-$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; });
-stage.addEventListener('click', () => { if (stage.classList.contains('empty')) $('#file').click(); });
-['dragenter', 'dragover'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.add('drag'); }));
-['dragleave', 'drop'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.remove('drag'); }));
-stage.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) load(f); });
+$('#pasteBtn').onclick = async () => {
+  if (!navigator.clipboard?.read) { toast(isPhone ? 'Tap Choose image to pick your screenshot' : `Press ${pasteHint} to paste`); return; }
+  try {
+    for (const it of await navigator.clipboard.read()) {
+      const t = it.types.find(t => t.startsWith('image/'));
+      if (t) { load(await it.getType(t)); return; }
+      if (it.types.includes('text/plain')) { const rgb = parseColour(await (await it.getType('text/plain')).text()); if (rgb) { show(rgb, 'Pasted code'); addPick(rgb, true); return; } }
+    }
+    toast('No picture copied yet: take a screenshot first');
+  } catch { toast(isPhone ? 'Tap Choose image to pick your screenshot' : `Press ${pasteHint} to paste`); }
+};
+$('#file').addEventListener('change', e => { load(e.target.files[0]); e.target.value = ''; });
+document.querySelector('label.btn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+$('#newBtn').onclick = () => { stage.classList.add('empty'); data = null; loupe.style.display = 'none'; $('#palWrap').hidden = true; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+stage.addEventListener('click', e => { if (stage.classList.contains('empty') && !e.target.closest('button,label,a,kbd,code')) $('#file').click(); });
+let dragDepth = 0;
+document.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/'));
+  if (f) load(f); else toast('Drop a picture file');
+});
+
+if ('EyeDropper' in window) {
+  for (const id of ['#eyeBtn', '#eyeBtn2']) {
+    const b = $(id); b.hidden = false;
+    b.onclick = async () => {
+      try { const r = await new EyeDropper().open(); const rgb = parseColour(r.sRGBHex); if (rgb) { show(rgb, 'Picked from your screen'); addPick(rgb); } } catch {}
+    };
+  }
+}
+
+// A made-up "screenshot" to try it with.
+$('#demoBtn').onclick = () => {
+  const c = document.createElement('canvas'); c.width = 960; c.height = 600;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 960, 600); g.addColorStop(0, '#FFE5D9'); g.addColorStop(1, '#D8E2DC'); x.fillStyle = g; x.fillRect(0, 0, 960, 600);
+  x.fillStyle = '#264653'; x.fillRect(0, 0, 960, 70);
+  x.fillStyle = '#FFFFFF'; x.font = 'bold 28px system-ui,sans-serif'; x.fillText('Spring collection', 36, 46);
+  const sw = ['#E76F51', '#F4A261', '#E9C46A', '#2A9D8F', '#8AB17D', '#B5838D'];
+  sw.forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.roundRect(40 + i * 150, 120, 130, 260, 18); x.fill(); });
+  x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(40, 410, 880, 150, 18); x.fill();
+  x.fillStyle = '#264653'; x.font = '600 30px system-ui,sans-serif'; x.fillText('Click any colour on this picture', 72, 470);
+  x.fillStyle = '#6D6875'; x.font = '22px system-ui,sans-serif'; x.fillText('A magnifier shows exactly which pixel you are on.', 72, 515);
+  c.toBlob(load);
+};
+
+// Install + shared pictures (Android "Share to" this app).
+let deferred;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
+$('#install').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#install').hidden = true; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (new URLSearchParams(location.search).has('shared') && 'caches' in window) {
+  caches.open('shared').then(async cache => {
+    const r = await cache.match('shared-image');
+    if (r) { load(await r.blob()); cache.delete('shared-image'); }
+    history.replaceState(null, '', './');
+  });
+}
 </script>
 </body>
 </html>

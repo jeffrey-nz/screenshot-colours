@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jeffrey-nz.github.io/screenshot-colours/sitemap.xml
